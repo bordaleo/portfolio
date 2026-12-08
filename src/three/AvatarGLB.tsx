@@ -12,8 +12,8 @@ import * as THREE from 'three'
 const URL = '/models/avatar.glb'
 
 // posição dos olhos no espaço do modelo (pose de bind), medida na malha
-const EYES = { y: 0.848, z: 0.08, x: [-0.045, 0.033] as const }
-const LID = { w: 0.017, h: 0.011, d: 0.008, color: '#a87253' }
+const EYES = { y: 0.835, z: 0.077, x: [-0.052, 0.029] as const }
+const LID = { w: 0.016, h: 0.0095, d: 0.008, color: '#a87253' }
 export const AVATAR_SCALE = 0.86
 
 const RIGHT_ARM = /mixamorigRight(Shoulder|Arm|ForeArm|Hand)/
@@ -45,7 +45,8 @@ export function AvatarGLB(props: { position?: [number, number, number]; rotation
     const headScale = new THREE.Vector3().setFromMatrixScale(head.matrixWorld)
     const lidMat = new THREE.MeshStandardMaterial({ color: LID.color, roughness: 0.7 })
     const lidGeo = new THREE.SphereGeometry(1, 20, 12)
-    EYES.x.forEach((x, i) => {
+    head.children.filter((c) => c.name.startsWith('lid')).forEach((c) => head.remove(c))
+    const lids = EYES.x.map((x, i) => {
       const p = new THREE.Vector3(x, EYES.y, EYES.z)
       if (mesh) p.applyMatrix4(mesh.matrixWorld)
       p.applyMatrix4(toHead)
@@ -56,7 +57,9 @@ export function AvatarGLB(props: { position?: [number, number, number]; rotation
       const m = new THREE.Mesh(lidGeo, lidMat)
       m.scale.set(LID.w / headScale.x, LID.h / headScale.y, LID.d / headScale.z)
       lid.add(m)
+      lid.visible = false
       head.add(lid)
+      return lid
     })
 
     const byName = (n: string) => animations.find((a) => a.name === n)!
@@ -64,6 +67,7 @@ export function AvatarGLB(props: { position?: [number, number, number]; rotation
     return {
       head,
       neck,
+      lids,
       body: subClip(typing, 'TypingBody', (t) => !RIGHT_ARM.test(t)),
       armType: subClip(typing, 'TypingArm', (t) => RIGHT_ARM.test(t)),
       armWave: subClip(byName('Wave'), 'WaveArm', (t) => RIGHT_ARM.test(t)),
@@ -124,10 +128,14 @@ export function AvatarGLB(props: { position?: [number, number, number]; rotation
     actions.armWave.setEffectiveWeight(wv.w)
     actions.armType.setEffectiveWeight(1 - wv.w)
     mixer.update(Math.min(dt, 0.05))
+    // fora da piscada as pálpebras somem (achatadas, viravam uma linha sobre o olho)
+    for (const lid of rig.lids) lid.visible = lid.scale.y > 0.05
 
     // olhar para o cursor (somado à animação; menos enquanto acena)
     const k = 1 - wv.w * 0.6
-    const lx = THREE.MathUtils.clamp(-state.pointer.y, -1, 1) * 0.3 * k
+    // para cima só um pouco: olhando muito para cima aparece a parte de baixo da franja
+    const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1)
+    const lx = (py > 0 ? -py * 0.1 : -py * 0.3) * k
     const ly = THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.5 * k + wv.w * 0.25
     const lk = Math.min(1, dt * 5)
     look.current.x += (lx - look.current.x) * lk

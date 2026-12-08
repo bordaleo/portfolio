@@ -1,3 +1,5 @@
 node_modules
 dist
 avatar-src/
+public/_conv/
+_convert.html

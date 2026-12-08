@@ -158,12 +158,22 @@ export function Desk() {
         )),
       )}
 
+      {/* mouse: a animação de digitar leva a mão direita até aqui */}
+      <mesh position={[-0.255, 0.721, 0.36]} receiveShadow>
+        <boxGeometry args={[0.16, 0.003, 0.14]} />
+        <meshStandardMaterial color="#141419" roughness={0.9} />
+      </mesh>
+      <mesh position={[-0.255, 0.734, 0.36]} scale={[0.55, 0.32, 1]} castShadow>
+        <sphereGeometry args={[0.04, 20, 12]} />
+        <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.5} />
+      </mesh>
+
       {/* notebook: tela virada para o personagem, logo para a câmera */}
-      <mesh position={[0, 0.728, 0.48]} castShadow>
+      <mesh position={[0, 0.728, 0.43]} castShadow>
         <boxGeometry args={[0.36, 0.016, 0.24]} />
         <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.7} />
       </mesh>
-      <group position={[0, 0.736, 0.6]} rotation={[0.22, 0, 0]}>
+      <group position={[0, 0.736, 0.55]} rotation={[0.22, 0, 0]}>
         <mesh position={[0, 0.115, 0]} castShadow>
           <boxGeometry args={[0.36, 0.23, 0.012]} />
           <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.7} />
