@@ -9,18 +9,18 @@ export const links = {
 }
 
 /* Projetos: dados que não mudam com o idioma */
-export const projectMedia: Record<string, { images: string[]; url?: string; tech: string[]; featured?: boolean }> = {
+export const projectMedia: Record<string, { images: string[]; url?: string; repo?: string; tech: string[]; featured?: boolean }> = {
   amorlize: {
     images: ['/work/amorlize-1.webp', '/work/amorlize-2.webp', '/work/amorlize-3.webp', '/work/amorlize-4.webp'],
     url: links.amorlize,
     tech: ['Python', 'Django', 'JavaScript', 'PostgreSQL', 'Mercado Pago', 'Cloudinary', 'Sentry', 'GitHub Actions'],
     featured: true,
   },
-  reembolsos: { images: ['/work/reembolsos.svg'], tech: ['Python', 'Django', 'PostgreSQL', 'AWS S3', 'DocuSign', 'Gunicorn'] },
+  reembolsos: { images: ['/work/reembolsos.svg'], repo: 'https://github.com/bordaleo/plataforma-reembolsos', tech: ['Python', 'Django', 'PostgreSQL', 'AWS S3', 'DocuSign', 'Gunicorn'] },
   avaliacoes: { images: ['/work/avaliacoes.svg'], tech: ['Python', 'JavaScript', 'PostgreSQL'] },
-  ape: { images: ['/work/ape.svg'], tech: ['Django', 'HTMX', 'Alpine.js', 'Celery', 'Redis', 'Docker'] },
-  ledger: { images: ['/work/ledger.svg'], tech: ['Go', 'PostgreSQL', 'AWS SQS', 'Keycloak', 'Docker'] },
-  agente: { images: ['/work/agente.svg'], tech: ['Python', 'Gemini', 'pandas', 'pytest'] },
+  ape: { images: ['/work/ape.svg'], repo: 'https://github.com/bordaleo/plataforma-rh', tech: ['Django', 'HTMX', 'Alpine.js', 'Celery', 'Redis', 'Docker'] },
+  ledger: { images: ['/work/ledger.svg'], repo: 'https://github.com/bordaleo/jungle-gaming-backend', tech: ['Go', 'PostgreSQL', 'AWS SQS', 'Keycloak', 'Docker'] },
+  agente: { images: ['/work/agente.svg'], repo: 'https://github.com/bordaleo/emporio-da-musica-agent', tech: ['Python', 'Gemini', 'pandas', 'pytest'] },
 }
 
 export const techStack = [
@@ -43,7 +43,7 @@ const pt = {
   },
   about: {
     title: 'Sobre mim',
-    text: 'Sou desenvolvedor de software full stack com foco em backend. Transformo processos e ideias em sistemas em produção: modelo o domínio, construo APIs e interfaces, integro serviços como DocuSign e pagamentos e cuido do deploy. Hoje, na Parceiros da Educação, atuo nas plataformas de reembolsos e de avaliações educacionais. Fora do trabalho, criei e mantenho o Amorlize, meu SaaS em produção.',
+    text: 'Sou desenvolvedor de software full stack com foco em backend. Transformo processos e ideias em sistemas em produção: modelo o domínio, construo APIs e interfaces, integro serviços externos e pagamentos e cuido do deploy. Hoje, na Parceiros da Educação, atuo nas plataformas de reembolsos e de avaliações educacionais. Fora do trabalho, criei e mantenho o Amorlize, meu SaaS em produção.',
   },
   whatIDo: {
     title: ['O ', 'QUE', 'EU ', 'FAÇO'],
@@ -94,7 +94,8 @@ const pt = {
     title: ['Meus ', 'Projetos'],
     featured: 'Principal',
     tech: 'Tecnologias',
-    visit: 'Visitar site',
+    visit: 'Visitar o site',
+    repo: 'Ver no GitHub',
     illustration: 'Ilustração · sistema interno',
     items: [
       {
@@ -102,7 +103,7 @@ const pt = {
         title: 'Amorlize',
         kind: 'Produto próprio · SaaS',
         metrics: [
-          { v: '200+ commits', l: 'desde out/2025' },
+          { v: 'QR Code', l: 'link único por casal' },
           { v: 'Em produção', l: 'com Mercado Pago' },
         ],
         text: 'Plataforma para criar páginas personalizadas para casais: contador de tempo, galeria, quiz, música, carta de amor, link único e QR Code. Django e DRF no backend, JavaScript sem build no front, PostgreSQL, deploy no Render com CI no GitHub Actions.',
@@ -150,7 +151,7 @@ const pt = {
       {
         id: 'agente',
         title: 'Agente de IA',
-        kind: 'Desafio técnico · AI Engineer',
+        kind: 'Python · Agente com Gemini',
         metrics: [
           { v: 'Function calling', l: 'com Gemini' },
           { v: 'pytest', l: 'testes automatizados' },
@@ -211,7 +212,7 @@ const en: typeof pt = {
   },
   about: {
     title: 'About me',
-    text: 'I am a full stack software developer focused on backend. I turn processes and ideas into systems in production: I model the domain, build APIs and interfaces, integrate services like DocuSign and payments, and handle deployment. Today, at Parceiros da Educação, I work on the reimbursement and educational assessment platforms. Outside work, I built and maintain Amorlize, my SaaS in production.',
+    text: 'I am a full stack software developer focused on backend. I turn processes and ideas into systems in production: I model the domain, build APIs and interfaces, integrate external services and payments, and handle deployment. Today, at Parceiros da Educação, I work on the reimbursement and educational assessment platforms. Outside work, I built and maintain Amorlize, my SaaS in production.',
   },
   whatIDo: {
     title: ['WHAT ', 'I', '', 'DO'],
@@ -262,7 +263,8 @@ const en: typeof pt = {
     title: ['My ', 'Work'],
     featured: 'Featured',
     tech: 'Technologies',
-    visit: 'Visit site',
+    visit: 'Visit the site',
+    repo: 'View on GitHub',
     illustration: 'Illustration · internal system',
     items: [
       {
@@ -270,7 +272,7 @@ const en: typeof pt = {
         title: 'Amorlize',
         kind: 'Own product · SaaS',
         metrics: [
-          { v: '200+ commits', l: 'since Oct 2025' },
+          { v: 'QR Code', l: 'unique link per couple' },
           { v: 'In production', l: 'with Mercado Pago' },
         ],
         text: 'Platform to create personalized pages for couples: time counter, gallery, quiz, song, love letter, unique link and QR code. Django and DRF backend, build-free JavaScript frontend, PostgreSQL, deployed on Render with CI on GitHub Actions.',
@@ -318,7 +320,7 @@ const en: typeof pt = {
       {
         id: 'agente',
         title: 'AI agent',
-        kind: 'Technical challenge · AI Engineer',
+        kind: 'Python · Gemini agent',
         metrics: [
           { v: 'Function calling', l: 'with Gemini' },
           { v: 'pytest', l: 'automated tests' },

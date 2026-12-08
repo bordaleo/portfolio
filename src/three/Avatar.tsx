@@ -9,15 +9,16 @@ import { useFrame, type ThreeElements } from '@react-three/fiber'
 import * as THREE from 'three'
 
 const C = {
-  skin: '#c68b67',
-  hair: '#141110',
-  shirt: '#18191c',
+  skin: '#d6a27e',
+  hair: '#0f0d0c',
+  shirt: '#141518',
   jeans: '#27304a',
   shoe: '#e8e4dc',
-  eye: '#f5f2ec',
-  pupil: '#24170f',
-  brow: '#1a1411',
-  lip: '#7d4a3a',
+  eye: '#f7f3ee',
+  iris: '#3a2416',
+  pupil: '#0d0806',
+  brow: '#120e0c',
+  lip: '#a96a58',
 }
 
 type MeshProps = ThreeElements['mesh']
@@ -40,40 +41,59 @@ function Capsule({ r, l, color, ...p }: MeshProps & { r: number; l: number; colo
 }
 
 function Hair() {
-  // Corte curto com franja caindo na testa, como na foto
-  // mechas da franja distribuídas no arco da testa (ângulo, altura, comprimento)
-  const strands = useMemo(() => {
-    const out: [number, number, number][] = []
-    const n = 11
+  // Cabelo preto liso, volumoso em cima, com franja bagunçada caindo na testa
+  // e laterais mais curtas, como na foto.
+  // Mechas da franja: [ângulo em volta da cabeça, altura, comprimento, inclinação lateral]
+  const fringe = useMemo(() => {
+    const out: [number, number, number, number][] = []
+    const n = 14
+    // pseudo-aleatório fixo para a franja ficar bagunçada mas estável
+    const r = (i: number) => (Math.sin(i * 12.9898) * 43758.5453) % 1
     for (let i = 0; i < n; i++) {
-      const a = -1.05 + (2.1 * i) / (n - 1)
-      out.push([a, 0.066 + Math.abs(a) * 0.012 + (i % 2) * 0.006, 0.07 + ((i * 7) % 3) * 0.008])
+      const t = i / (n - 1)
+      const a = -1.0 + 2.0 * t + r(i) * 0.06
+      const len = 0.052 + Math.sin(t * Math.PI) * 0.02 + Math.abs(r(i + 7)) * 0.022
+      // mechas pendem levemente para a direita dele
+      out.push([a, 0.128 - Math.abs(a) * 0.02, len, -0.25 + r(i + 3) * 0.3])
     }
-    // laterais, acima das orelhas
-    for (const a of [-1.45, -1.7, 1.45, 1.7]) out.push([a, 0.04, 0.06])
     return out
   }, [])
   return (
     <group>
-      <Part color={C.hair} rough={0.95} rotation={[-0.42, 0, 0]} scale={[1.05, 1.12, 1.06]}>
-        <sphereGeometry args={[0.134, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+      {/* casco: cobre topo, nuca e laterais curtas */}
+      <Part color={C.hair} rough={0.95} rotation={[-0.5, 0, 0]} scale={[1.02, 1.1, 1.08]}>
+        <sphereGeometry args={[0.134, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
       </Part>
-      {strands.map(([a, y, len], i) => (
+      {/* volume no topo, puxado para a frente */}
+      {[
+        [0, 0.125, 0.045, 0.09],
+        [0.055, 0.115, 0.02, 0.07],
+        [-0.055, 0.117, 0.025, 0.072],
+        [0.0, 0.118, -0.04, 0.08],
+        [0.035, 0.112, 0.06, 0.05],
+      ].map(([x, y, z, r], i) => (
+        <Part key={i} color={C.hair} rough={0.95} position={[x, y, z]} scale={[1.05, 0.42, 1]}>
+          <icosahedronGeometry args={[r, 2]} />
+        </Part>
+      ))}
+      {/* franja: lâminas achatadas caindo sobre a testa */}
+      {fringe.map(([a, y, len, tilt], i) => (
         <group key={i} rotation={[0, a, 0]}>
-          <Part color={C.hair} rough={0.95} position={[0, y, 0.122]} rotation={[Math.PI - 0.32, 0, ((i % 3) - 1) * 0.12]}>
-            <coneGeometry args={[0.026, len, 8]} />
+          <Part
+            color={C.hair}
+            rough={0.95}
+            position={[0, y - len * 0.5, 0.124]}
+            rotation={[Math.PI + 0.28, 0, tilt]}
+            scale={[1, 1, 0.38]}
+          >
+            <coneGeometry args={[0.03, len, 10]} />
           </Part>
         </group>
       ))}
-      {/* volume e textura no topo */}
-      {[
-        [0, 0.122, 0.03, 0.085],
-        [0.05, 0.112, -0.01, 0.065],
-        [-0.05, 0.114, 0.0, 0.07],
-        [0.0, 0.11, -0.06, 0.075],
-      ].map(([x, y, z, r], i) => (
-        <Part key={i} color={C.hair} rough={0.95} position={[x, y, z]} scale={[1.15, 0.6, 1]}>
-          <icosahedronGeometry args={[r, 2]} />
+      {/* costeletas curtas */}
+      {[-1, 1].map((s) => (
+        <Part key={s} color={C.hair} rough={0.95} position={[s * 0.124, 0.02, 0.035]} scale={[0.35, 1, 0.7]}>
+          <sphereGeometry args={[0.03, 12, 12]} />
         </Part>
       ))}
     </group>
@@ -85,8 +105,8 @@ export function Avatar() {
   const torso = useRef<THREE.Group>(null!)
   const chest = useRef<THREE.Mesh>(null!)
   const head = useRef<THREE.Group>(null!)
-  const pupilL = useRef<THREE.Mesh>(null!)
-  const pupilR = useRef<THREE.Mesh>(null!)
+  const pupilL = useRef<THREE.Group>(null!)
+  const pupilR = useRef<THREE.Group>(null!)
   const shoulderL = useRef<THREE.Group>(null!)
   const shoulderR = useRef<THREE.Group>(null!)
   const elbowL = useRef<THREE.Group>(null!)
@@ -145,10 +165,10 @@ export function Avatar() {
     const lookY = THREE.MathUtils.lerp(state.pointer.x * 0.55, 0, w)
     head.current.rotation.x += (lookX - head.current.rotation.x) * Math.min(1, dt * 5)
     head.current.rotation.y += (lookY - head.current.rotation.y) * Math.min(1, dt * 5)
-    const px = THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.006
-    const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1) * 0.005
-    pupilL.current.position.set(px, py, 0.016)
-    pupilR.current.position.set(px, py, 0.016)
+    const px = THREE.MathUtils.clamp(state.pointer.x, -1, 1) * 0.005
+    const py = THREE.MathUtils.clamp(state.pointer.y, -1, 1) * 0.003
+    pupilL.current.position.set(px, py, 0.0112)
+    pupilR.current.position.set(px, py, 0.0112)
 
     // digitando: antebraços batendo em ritmos diferentes
     const typeL = Math.sin(t * 17) * 0.05 + Math.sin(t * 7.3) * 0.03
@@ -205,6 +225,10 @@ export function Avatar() {
           <meshStandardMaterial color={C.shirt} roughness={0.85} />
         </mesh>
         <Capsule r={0.048} l={0.06} color={C.skin} position={[0, 0.53, 0]} />
+        {/* gola careca da camiseta */}
+        <Part color={C.shirt} rough={0.85} position={[0, 0.49, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.15, 0.85, 1]}>
+          <torusGeometry args={[0.058, 0.014, 10, 28]} />
+        </Part>
 
         {arm(1, shoulderL, elbowL)}
         {arm(-1, shoulderR, elbowR)}
@@ -212,47 +236,79 @@ export function Avatar() {
         {/* cabeça: pivô no pescoço */}
         <group ref={head} position={[0, 0.56, 0]}>
           <group position={[0, 0.15, 0]}>
-            <Part color={C.skin} rough={0.6} scale={[1, 1.12, 1.02]}>
+            <Part color={C.skin} rough={0.6} scale={[0.96, 1.16, 1.02]}>
               <sphereGeometry args={[0.13, 40, 32]} />
             </Part>
-            {/* maxilar */}
-            <Part color={C.skin} rough={0.6} position={[0, -0.07, 0.02]} scale={[0.85, 0.6, 0.9]}>
+            {/* maxilar e queixo: rosto oval */}
+            <Part color={C.skin} rough={0.6} position={[0, -0.07, 0.012]} scale={[0.8, 0.66, 0.9]}>
               <sphereGeometry args={[0.11, 32, 16]} />
+            </Part>
+            <Part color={C.skin} rough={0.6} position={[0, -0.112, 0.05]} scale={[1, 0.8, 0.85]}>
+              <sphereGeometry args={[0.035, 16, 12]} />
             </Part>
             {[-1, 1].map((s) => (
               <Part key={s} color={C.skin} position={[s * 0.128, -0.005, 0]} scale={[0.5, 1, 0.8]}>
                 <sphereGeometry args={[0.028, 12, 12]} />
               </Part>
             ))}
-            {/* olhos (o clipe Blink anima a escala destes grupos) */}
-            <group name="eyeL" position={[0.046, 0.012, 0.112]}>
-              <Part color={C.eye} rough={0.3} scale={[1, 1, 0.6]}>
-                <sphereGeometry args={[0.02, 16, 16]} />
-              </Part>
-              <mesh ref={pupilL} position={[0, 0, 0.016]}>
-                <sphereGeometry args={[0.0105, 16, 16]} />
-                <meshStandardMaterial color={C.pupil} roughness={0.2} />
-              </mesh>
-            </group>
-            <group name="eyeR" position={[-0.046, 0.012, 0.112]}>
-              <Part color={C.eye} rough={0.3} scale={[1, 1, 0.6]}>
-                <sphereGeometry args={[0.02, 16, 16]} />
-              </Part>
-              <mesh ref={pupilR} position={[0, 0, 0.016]}>
-                <sphereGeometry args={[0.0105, 16, 16]} />
-                <meshStandardMaterial color={C.pupil} roughness={0.2} />
-              </mesh>
-            </group>
+            {/* olhos amendoados, íris castanho-escura (o clipe Blink anima a escala destes grupos) */}
+            {([
+              ['eyeL', 1, pupilL],
+              ['eyeR', -1, pupilR],
+            ] as const).map(([name, s, ref]) => (
+              <group key={name} name={name} position={[s * 0.045, 0.008, 0.113]} rotation={[0, s * 0.18, 0]}>
+                <Part color={C.eye} rough={0.3} scale={[1.3, 0.78, 0.55]}>
+                  <sphereGeometry args={[0.019, 20, 16]} />
+                </Part>
+                <group ref={ref} position={[0, 0, 0.0112]}>
+                    <mesh>
+                      <circleGeometry args={[0.0105, 24]} />
+                      <meshStandardMaterial color={C.iris} roughness={0.25} />
+                    </mesh>
+                    <mesh position={[0, 0, 0.0005]}>
+                      <circleGeometry args={[0.005, 20]} />
+                      <meshStandardMaterial color={C.pupil} roughness={0.15} />
+                    </mesh>
+                    <mesh position={[0.003, 0.003, 0.001]}>
+                      <circleGeometry args={[0.0018, 10]} />
+                      <meshBasicMaterial color="#ffffff" />
+                    </mesh>
+                </group>
+                {/* pálpebra superior */}
+                <Part color={C.skin} rough={0.6} position={[0, 0.011, 0.002]} scale={[1.45, 0.45, 0.7]}>
+                  <sphereGeometry args={[0.02, 16, 12]} />
+                </Part>
+              </group>
+            ))}
+            {/* sobrancelhas grossas, levemente anguladas */}
             {[-1, 1].map((s) => (
-              <Part key={s} color={C.brow} position={[s * 0.047, 0.045, 0.118]} rotation={[0, 0, s * -0.08]}>
-                <boxGeometry args={[0.045, 0.009, 0.012]} />
+              <group key={s} position={[s * 0.047, 0.042, 0.118]} rotation={[0, s * 0.2, s * -0.1]}>
+                <Part color={C.brow} position={[s * -0.012, -0.002, 0]}>
+                  <boxGeometry args={[0.026, 0.012, 0.012]} />
+                </Part>
+                <Part color={C.brow} position={[s * 0.012, 0.0, 0]} rotation={[0, 0, s * -0.12]}>
+                  <boxGeometry args={[0.026, 0.01, 0.011]} />
+                </Part>
+              </group>
+            ))}
+            {/* nariz: dorso + ponta + asas */}
+            <Part color={C.skin} rough={0.6} position={[0, -0.004, 0.124]} rotation={[0.25, 0, 0]} scale={[0.55, 1.6, 0.8]}>
+              <sphereGeometry args={[0.014, 16, 16]} />
+            </Part>
+            <Part color={C.skin} rough={0.6} position={[0, -0.03, 0.133]}>
+              <sphereGeometry args={[0.014, 16, 16]} />
+            </Part>
+            {[-1, 1].map((s) => (
+              <Part key={s} color={C.skin} rough={0.6} position={[s * 0.013, -0.034, 0.124]}>
+                <sphereGeometry args={[0.009, 12, 12]} />
               </Part>
             ))}
-            <Part color={C.skin} rough={0.6} position={[0, -0.022, 0.128]} scale={[0.8, 1, 1]}>
-              <sphereGeometry args={[0.017, 16, 16]} />
+            {/* boca fechada, neutra */}
+            <Part color={C.lip} position={[0, -0.067, 0.121]} rotation={[0, 0, Math.PI / 2]} scale={[0.7, 1, 0.6]}>
+              <capsuleGeometry args={[0.005, 0.03, 4, 8]} />
             </Part>
-            <Part color={C.lip} position={[0, -0.068, 0.118]}>
-              <boxGeometry args={[0.036, 0.008, 0.01]} />
+            <Part color={C.lip} rough={0.5} position={[0, -0.075, 0.119]} rotation={[0, 0, Math.PI / 2]} scale={[0.8, 1, 0.6]}>
+              <capsuleGeometry args={[0.006, 0.016, 4, 8]} />
             </Part>
             <Hair />
           </group>

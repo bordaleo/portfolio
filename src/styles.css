@@ -828,14 +828,41 @@ main > section {
   font-size: 15px;
   line-height: 1.55;
 }
-.visit {
-  margin-top: 14px;
-  font-size: 13px;
-  color: var(--accent);
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   align-self: flex-start;
+  margin-top: 18px;
+  padding: 11px 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.25s, box-shadow 0.25s, background 0.25s, border-color 0.25s, color 0.25s;
 }
-.visit:hover {
-  text-decoration: underline;
+.cta-arrow {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+.cta:hover .cta-arrow {
+  transform: translate(3px, -3px);
+}
+.cta-primary {
+  background: var(--accent);
+  color: #120a1f;
+  box-shadow: 0 10px 30px -12px var(--accent);
+}
+.cta-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -10px var(--accent);
+}
+.cta-ghost {
+  border: 1px solid var(--line-2);
+  color: var(--fg);
+}
+.cta-ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .work-tech {
   margin-top: auto;
@@ -843,7 +870,7 @@ main > section {
   padding-top: 16px;
 }
 .work-info > .work-text + .work-tech,
-.work-info > .visit + .work-tech {
+.work-info > .cta + .work-tech {
   margin-top: 22px;
 }
 .work-tech > p {

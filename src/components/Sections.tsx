@@ -291,11 +291,10 @@ export function Work() {
           const m = projectMedia[p.id]
           return (
             <article key={p.id} className={`work-card ${m.featured ? 'featured' : ''}`}>
-              <Gallery images={m.images} alt={p.title} url={m.url} label={m.url ? undefined : t.work.illustration} />
+              <Gallery images={m.images} alt={p.title} url={m.url ?? m.repo} label={p.id === 'reembolsos' || p.id === 'avaliacoes' || p.id === 'ape' ? t.work.illustration : undefined} />
               <div className="work-info">
                 <div className="work-meta mono">
                   <span>{String(i + 1).padStart(2, '0')}</span>
-                  {m.featured && <span className="badge">★ {t.work.featured}</span>}
                 </div>
                 <h3>{p.title}</h3>
                 <p className="hand accent kind">{p.kind}</p>
@@ -309,8 +308,20 @@ export function Work() {
                 </div>
                 <p className="work-text">{p.text}</p>
                 {m.url && (
-                  <a className="visit mono" href={m.url} target="_blank" rel="noreferrer">
-                    {t.work.visit} ↗
+                  <a className="cta cta-primary" href={m.url} target="_blank" rel="noreferrer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
+                    </svg>
+                    {t.work.visit}
+                    <span className="cta-arrow">↗</span>
+                  </a>
+                )}
+                {m.repo && (
+                  <a className="cta cta-ghost" href={m.repo} target="_blank" rel="noreferrer">
+                    <GitHubIcon size={16} />
+                    {t.work.repo}
+                    <span className="cta-arrow">↗</span>
                   </a>
                 )}
                 <div className="work-tech">
