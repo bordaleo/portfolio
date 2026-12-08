@@ -15,11 +15,84 @@ const URL = '/models/avatar.glb'
 const EYES = { y: 0.835, z: 0.077, x: [-0.052, 0.029] as const }
 const LID = { w: 0.016, h: 0.0095, d: 0.008, color: '#a87253' }
 export const AVATAR_SCALE = 0.86
+// teste: boné preso ao osso da cabeça (false = sem boné)
+const CAP = false
 
 const RIGHT_ARM = /mixamorigRight(Shoulder|Arm|ForeArm|Hand)/
 
 function subClip(clip: THREE.AnimationClip, name: string, keep: (track: string) => boolean) {
   return new THREE.AnimationClip(name, clip.duration, clip.tracks.filter((t) => keep(t.name)))
+}
+
+// boné ajustado à malha: mede o topo da cabeça (pose de bind) e monta copa + aba
+function makeCap(mesh: THREE.SkinnedMesh, toHead: THREE.Matrix4) {
+  const base = EYES.y + 0.042
+  const pos = mesh.geometry.attributes.position
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity)
+  const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity)
+  const v = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i)
+    if (v.y < base || Math.abs(v.x + 0.012) > 0.2) continue
+    min.min(v)
+    max.max(v)
+  }
+  const c = min.clone().add(max).multiplyScalar(0.5)
+  const r = new THREE.Vector3((max.x - min.x) / 2 + 0.008, (max.y - base) * 0.97 + 0.006, (max.z - min.z) / 2 + 0.008)
+
+  const root = new THREE.Group()
+  root.name = 'cap'
+  root.matrixAutoUpdate = false
+  root.matrix.copy(toHead).multiply(mesh.matrixWorld)
+
+  const fabric = new THREE.MeshStandardMaterial({ color: '#16171b', roughness: 0.9, side: THREE.DoubleSide })
+  const accent = new THREE.MeshStandardMaterial({ color: '#7c5cff', roughness: 0.5 })
+
+  // copa: meia esfera um pouco inclinada para trás
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), fabric)
+  crown.scale.copy(r)
+  crown.position.set(c.x, base, c.z - 0.004)
+  crown.rotation.x = 0.06
+  crown.castShadow = true
+  root.add(crown)
+
+  // botão no topo
+  const btn = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), accent)
+  btn.position.set(c.x, base + r.y * 0.99, c.z - 0.012)
+  root.add(btn)
+
+  // aba: meio disco achatado na frente, levemente curvado para baixo
+  const brimShape = new THREE.Shape()
+  const bw = r.x * 0.92
+  const bl = 0.085
+  brimShape.moveTo(-bw, 0)
+  brimShape.bezierCurveTo(-bw, bl * 0.9, -bw * 0.45, bl, 0, bl)
+  brimShape.bezierCurveTo(bw * 0.45, bl, bw, bl * 0.9, bw, 0)
+  brimShape.lineTo(-bw, 0)
+  const brimGeo = new THREE.ExtrudeGeometry(brimShape, { depth: 0.005, bevelEnabled: false, curveSegments: 16 })
+  const bp = brimGeo.attributes.position
+  for (let i = 0; i < bp.count; i++) {
+    const x = bp.getX(i) / bw
+    bp.setZ(i, bp.getZ(i) - x * x * 0.012) // curva das laterais
+  }
+  brimGeo.computeVertexNormals()
+  const brim = new THREE.Mesh(brimGeo, fabric)
+  brim.rotation.x = Math.PI / 2 + 0.22
+  brim.position.set(0, base + 0.006, r.z * 0.9)
+  brim.castShadow = true
+  // boné para trás: a aba gira 180° em volta do centro da cabeça
+  const brimPivot = new THREE.Group()
+  brimPivot.position.set(c.x, 0, c.z)
+  brimPivot.rotation.y = Math.PI
+  brimPivot.add(brim)
+  root.add(brimPivot)
+
+  // faixa roxa na base da copa
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 40, 1, true), accent)
+  band.scale.set(r.x * 1.005, 0.006, r.z * 1.005)
+  band.position.set(c.x, base + 0.003, c.z - 0.004)
+  root.add(band)
+  return root
 }
 
 export function AvatarGLB(props: { position?: [number, number, number]; rotationY?: number }) {
@@ -61,6 +134,9 @@ export function AvatarGLB(props: { position?: [number, number, number]; rotation
       head.add(lid)
       return lid
     })
+
+    head.children.filter((c) => c.name === 'cap').forEach((c) => head.remove(c))
+    if (CAP && mesh) head.add(makeCap(mesh, toHead))
 
     const byName = (n: string) => animations.find((a) => a.name === n)!
     const typing = byName('Typing')

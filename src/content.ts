@@ -16,8 +16,8 @@ export const projectMedia: Record<string, { images: string[]; url?: string; repo
     tech: ['Python', 'Django', 'JavaScript', 'PostgreSQL', 'Mercado Pago', 'Cloudinary', 'Sentry', 'GitHub Actions'],
     featured: true,
   },
-  reembolsos: { images: ['/work/reembolsos.svg'], repo: 'https://github.com/bordaleo/plataforma-reembolsos', tech: ['Python', 'Django', 'PostgreSQL', 'AWS S3', 'DocuSign', 'Gunicorn'] },
-  avaliacoes: { images: ['/work/avaliacoes.svg'], tech: ['Python', 'JavaScript', 'PostgreSQL'] },
+  reembolsos: { images: ['/work/reembolsos-1.webp', '/work/reembolsos-2.webp'], repo: 'https://github.com/bordaleo/plataforma-reembolsos', tech: ['Python', 'Django', 'PostgreSQL', 'AWS S3', 'DocuSign', 'Gunicorn'] },
+  avaliacoes: { images: ['/work/avaliacoes-1.webp'], tech: ['Python', 'JavaScript', 'PostgreSQL'] },
   ape: { images: ['/work/ape.svg'], repo: 'https://github.com/bordaleo/plataforma-rh', tech: ['Django', 'HTMX', 'Alpine.js', 'Celery', 'Redis', 'Docker'] },
   ledger: { images: ['/work/ledger.svg'], repo: 'https://github.com/bordaleo/jungle-gaming-backend', tech: ['Go', 'PostgreSQL', 'AWS SQS', 'Keycloak', 'Docker'] },
   agente: { images: ['/work/agente.svg'], repo: 'https://github.com/bordaleo/emporio-da-musica-agent', tech: ['Python', 'Gemini', 'pandas', 'pytest'] },
@@ -43,7 +43,7 @@ const pt = {
   },
   about: {
     title: 'Sobre mim',
-    text: 'Sou desenvolvedor de software full stack com foco em backend. Transformo processos e ideias em sistemas em produção: modelo o domínio, construo APIs e interfaces, integro serviços externos e pagamentos e cuido do deploy. Hoje, na Parceiros da Educação, atuo nas plataformas de reembolsos e de avaliações educacionais. Fora do trabalho, criei e mantenho o Amorlize, meu SaaS em produção.',
+    text: 'Sou desenvolvedor de software full stack com foco em backend. Transformo processos e ideias em sistemas em produção: modelo o domínio, construo APIs e interfaces, integro serviços externos e pagamentos, com integração contínua e monitoramento. Hoje, na Parceiros da Educação, atuo na plataforma de reembolsos e na plataforma de avaliações educacionais. Fora do trabalho, criei e mantenho o Amorlize, meu SaaS em produção. Em dezembro de 2026 concluo o bacharelado em Ciência da Computação na Universidade São Judas Tadeu.',
   },
   whatIDo: {
     title: ['O ', 'QUE', 'EU ', 'FAÇO'],
@@ -80,7 +80,7 @@ const pt = {
         role: 'Estagiário de desenvolvimento',
         org: 'Parceiros da Educação',
         when: ['2025 até', 'hoje'],
-        text: 'Desenvolvimento de aplicações web e APIs. Construção técnica da Plataforma de Reembolsos e evolução da plataforma de avaliações que acompanha 59 mil alunos e já processou mais de 50 mil gabaritos.',
+        text: 'Desenvolvimento de aplicações web e APIs. Construção técnica da Plataforma de Reembolsos e evolução da plataforma de avaliações que acompanha mais de 64 mil alunos e já processou mais de 50 mil gabaritos.',
       },
       {
         role: 'Fundador · Desenvolvedor Full Stack',
@@ -111,8 +111,9 @@ const pt = {
       {
         id: 'reembolsos',
         title: 'Plataforma de Reembolsos',
-        kind: 'Parceiros da Educação · Interno',
+        kind: 'Parceiros da Educação',
         metrics: [
+          { v: '330+', l: 'reembolsos processados' },
           { v: 'DocuSign', l: 'assinatura integrada' },
           { v: 'Tempo real', l: 'status de pagamento' },
         ],
@@ -123,7 +124,8 @@ const pt = {
         title: 'Plataforma de Avaliações',
         kind: 'Parceiros da Educação · Dados',
         metrics: [
-          { v: '59 mil', l: 'alunos acompanhados' },
+          { v: '64 mil', l: 'alunos acompanhados' },
+          { v: '176', l: 'escolas' },
           { v: '50 mil+', l: 'gabaritos processados' },
         ],
         text: 'Processamento de gabaritos e dashboards por município, escola e turma para acompanhar o aprendizado em redes de ensino.',
@@ -163,7 +165,7 @@ const pt = {
   tech: { title: 'MINHAS TECNOLOGIAS', sub: 'Stack & ferramentas' },
   terminal: {
     title: 'Prefere a linha de comando?',
-    sub: 'Digite help para começar.',
+    sub: 'Digite help para ver os comandos ou faça uma pergunta sobre mim.',
     welcome: 'Bem-vindo ao leoborda.dev. Digite help para ver os comandos.',
     help: [
       'whoami      quem sou eu',
@@ -174,6 +176,8 @@ const pt = {
       'github      abre meu GitHub',
       'linkedin    abre meu LinkedIn',
       'clear       limpa a tela',
+      '',
+      'Ou pergunte em português mesmo, ex.: "você sabe Docker?", "onde você trabalha?"',
     ],
     whoami: 'Leonardo Borda, desenvolvedor de software full stack com foco em backend. São Paulo, SP.',
     about: [
@@ -183,6 +187,7 @@ const pt = {
       'Inglês avançado. Aberto a vagas remotas, híbridas ou presenciais em SP.',
     ],
     notFound: 'comando não encontrado:',
+    askHint: 'Para perguntar, escreva uma frase, ex.: "qual sua formação?"',
     hire: 'Permissão concedida. Próximo passo: e-mail para',
     opening: 'abrindo',
   },
@@ -212,7 +217,7 @@ const en: typeof pt = {
   },
   about: {
     title: 'About me',
-    text: 'I am a full stack software developer focused on backend. I turn processes and ideas into systems in production: I model the domain, build APIs and interfaces, integrate external services and payments, and handle deployment. Today, at Parceiros da Educação, I work on the reimbursement and educational assessment platforms. Outside work, I built and maintain Amorlize, my SaaS in production.',
+    text: 'I am a full stack software developer focused on backend. I turn processes and ideas into systems in production: I model the domain, build APIs and interfaces, integrate external services and payments, with continuous integration and monitoring. Today, at Parceiros da Educação, I work on the reimbursement platform and the educational assessment platform. Outside work, I built and maintain Amorlize, my SaaS in production. In December 2026 I graduate with a Bachelor’s in Computer Science from Universidade São Judas Tadeu.',
   },
   whatIDo: {
     title: ['WHAT ', 'I', '', 'DO'],
@@ -249,7 +254,7 @@ const en: typeof pt = {
         role: 'Development Intern',
         org: 'Parceiros da Educação',
         when: ['2025 to', 'now'],
-        text: 'Web applications and APIs. Technical build of the Reimbursement Platform and evolution of the assessment platform that tracks 59k students and has processed over 50k answer sheets.',
+        text: 'Web applications and APIs. Technical build of the Reimbursement Platform and evolution of the assessment platform that tracks over 64k students and has processed over 50k answer sheets.',
       },
       {
         role: 'Founder · Full Stack Developer',
@@ -280,8 +285,9 @@ const en: typeof pt = {
       {
         id: 'reembolsos',
         title: 'Reimbursement Platform',
-        kind: 'Parceiros da Educação · Internal',
+        kind: 'Parceiros da Educação',
         metrics: [
+          { v: '330+', l: 'reimbursements processed' },
           { v: 'DocuSign', l: 'built-in signatures' },
           { v: 'Real time', l: 'payment status' },
         ],
@@ -292,7 +298,8 @@ const en: typeof pt = {
         title: 'Assessment Platform',
         kind: 'Parceiros da Educação · Data',
         metrics: [
-          { v: '59k', l: 'students tracked' },
+          { v: '64k', l: 'students tracked' },
+          { v: '176', l: 'schools' },
           { v: '50k+', l: 'answer sheets' },
         ],
         text: 'Answer-sheet processing and dashboards by city, school and class to track learning across school networks.',
@@ -332,7 +339,7 @@ const en: typeof pt = {
   tech: { title: 'MY TECH STACK', sub: 'Stack & tools' },
   terminal: {
     title: 'Prefer the command line?',
-    sub: 'Type help to start.',
+    sub: 'Type help to see the commands or ask me a question.',
     welcome: 'Welcome to leoborda.dev. Type help to see the commands.',
     help: [
       'whoami      who I am',
@@ -343,6 +350,8 @@ const en: typeof pt = {
       'github      opens my GitHub',
       'linkedin    opens my LinkedIn',
       'clear       clears the screen',
+      '',
+      'Or just ask in plain English, e.g. "do you know Docker?", "where do you work?"',
     ],
     whoami: 'Leonardo Borda, full stack software developer focused on backend. São Paulo, Brazil.',
     about: [
@@ -352,6 +361,7 @@ const en: typeof pt = {
       'Advanced English. Open to remote, hybrid or on-site roles.',
     ],
     notFound: 'command not found:',
+    askHint: 'To ask something, type a sentence, e.g. "what is your education?"',
     hire: 'Permission granted. Next step: email',
     opening: 'opening',
   },

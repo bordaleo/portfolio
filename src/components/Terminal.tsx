@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { links, projectMedia, techStack } from '../content'
 import { useLang } from '../hooks/core'
+import { answer, fallback } from '../knowledge'
 
 type Line = { kind: 'in' | 'out' | 'ok' | 'err'; text: string }
 
@@ -72,10 +73,26 @@ export function TerminalSection() {
       case 'date':
         say(new Date().toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US'))
         break
-      default:
-        if (cmd.startsWith('echo ')) say(raw.trim().slice(5))
-        else if (cmd.startsWith('sudo')) say('leo is not in the sudoers file. Try: sudo contratar', 'err')
-        else say(`${tt.notFound} ${cmd}`, 'err')
+      default: {
+        if (cmd.startsWith('echo ')) {
+          say(raw.trim().slice(5))
+          break
+        }
+        if (cmd.startsWith('sudo')) {
+          say('leo is not in the sudoers file. Try: sudo contratar', 'err')
+          break
+        }
+        // pergunta livre: "perguntar ...", "ask ...", frase com espaço ou com "?"
+        const q = cmd.replace(/^(perguntar|pergunta|ask)\s+/, '')
+        if (q !== cmd || cmd.includes(' ') || cmd.includes('?')) {
+          const a = answer(q, lang)
+          ;(a ?? fallback[lang]).forEach((l) => say(l, a ? 'out' : 'err'))
+        } else {
+          const a = answer(cmd, lang)
+          if (a) a.forEach((l) => say(l))
+          else say(`${tt.notFound} ${cmd}. ${tt.askHint}`, 'err')
+        }
+      }
     }
     setLines((l) => [...l, ...out])
   }
@@ -101,7 +118,10 @@ export function TerminalSection() {
     }
   }
 
-  const quick = lang === 'pt' ? ['whoami', 'projetos', 'stack', 'contato', 'sudo contratar'] : ['whoami', 'projects', 'stack', 'contact', 'sudo hire']
+  const quick =
+    lang === 'pt'
+      ? ['whoami', 'projetos', 'stack', 'contato', 'sudo contratar', 'quando você se forma?']
+      : ['whoami', 'projects', 'stack', 'contact', 'sudo hire', 'when do you graduate?']
 
   return (
     <section id="terminal" className="section">

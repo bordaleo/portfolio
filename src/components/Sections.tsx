@@ -291,7 +291,7 @@ export function Work() {
           const m = projectMedia[p.id]
           return (
             <article key={p.id} className={`work-card ${m.featured ? 'featured' : ''}`}>
-              <Gallery images={m.images} alt={p.title} url={m.url ?? m.repo} label={p.id === 'reembolsos' || p.id === 'avaliacoes' || p.id === 'ape' ? t.work.illustration : undefined} />
+              <Gallery images={m.images} alt={p.title} url={m.url ?? m.repo} label={p.id === 'ape' ? t.work.illustration : undefined} />
               <div className="work-info">
                 <div className="work-meta mono">
                   <span>{String(i + 1).padStart(2, '0')}</span>

@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 
 export const ACCENT = '#b98cff'
@@ -117,17 +118,91 @@ function useTerminalTexture() {
   return tex
 }
 
+// tampa do notebook vista de trás: alumínio escovado + adesivos de dev
+function useLidTexture() {
+  return useMemo(() => {
+    const W = 720
+    const H = 460
+    const c = document.createElement('canvas')
+    c.width = W
+    c.height = H
+    const ctx = c.getContext('2d')!
+    const g = ctx.createLinearGradient(0, 0, W, H)
+    g.addColorStop(0, '#5a606a')
+    g.addColorStop(1, '#3c4148')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, W, H)
+    // escovado
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.025})`
+      ctx.fillRect(0, Math.random() * H, W, 1)
+    }
+    const sticker = (x: number, y: number, rot: number, draw: () => void) => {
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(rot)
+      ctx.shadowColor = 'rgba(0,0,0,0.35)'
+      ctx.shadowBlur = 6
+      ctx.shadowOffsetY = 2
+      draw()
+      ctx.restore()
+    }
+    const pill = (w: number, h: number, r: number, bg: string) => {
+      ctx.beginPath()
+      ctx.roundRect(-w / 2, -h / 2, w, h, r)
+      ctx.fillStyle = bg
+      ctx.fill()
+      ctx.shadowColor = 'transparent'
+    }
+    const text = (t: string, color: string, size: number, font = '"JetBrains Mono", monospace') => {
+      ctx.fillStyle = color
+      ctx.font = `bold ${size}px ${font}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(t, 0, 2)
+    }
+    sticker(120, 95, -0.18, () => {
+      pill(150, 70, 35, '#3776ab')
+      text('py', '#ffd43b', 44)
+    })
+    sticker(600, 90, 0.12, () => {
+      pill(120, 120, 60, '#0c4b33')
+      text('dj', '#ffffff', 56)
+    })
+    sticker(110, 370, 0.1, () => {
+      pill(170, 74, 14, '#16171b')
+      text('</>', ACCENT, 46)
+    })
+    sticker(605, 365, -0.14, () => {
+      pill(150, 80, 18, '#f2efe8')
+      text('SQL', '#336791', 40)
+    })
+    sticker(470, 405, 0.05, () => {
+      pill(130, 52, 26, '#d97757')
+      text(':wq', '#1a1a1a', 30)
+    })
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    t.anisotropy = 8
+    return t
+  }, [])
+}
+
+// logo da tampa: "LB." roxo com brilho, fundo transparente
 function useLogoTexture() {
   return useMemo(() => {
     const c = document.createElement('canvas')
     c.width = c.height = 256
     const ctx = c.getContext('2d')!
-    ctx.fillStyle = '#2a2d31'
-    ctx.fillRect(0, 0, 256, 256)
     ctx.fillStyle = ACCENT
     ctx.font = 'bold 96px "Bricolage Grotesque", sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
+    ctx.shadowColor = ACCENT
+    ctx.shadowBlur = 28
+    ctx.fillText('LB.', 128, 132)
+    ctx.shadowBlur = 0
+    ctx.fillStyle = '#efe4ff'
     ctx.fillText('LB.', 128, 132)
     const t = new THREE.CanvasTexture(c)
     t.colorSpace = THREE.SRGBColorSpace
@@ -135,12 +210,87 @@ function useLogoTexture() {
   }, [])
 }
 
+// teclado retroiluminado (visto de cima)
+function useKeyboardTexture() {
+  return useMemo(() => {
+    const W = 640
+    const H = 220
+    const c = document.createElement('canvas')
+    c.width = W
+    c.height = H
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#1b1d21'
+    ctx.fillRect(0, 0, W, H)
+    const rows = 5
+    const kh = H / rows
+    for (let r = 0; r < rows; r++) {
+      const n = r === 4 ? 9 : 14
+      const kw = W / n
+      for (let k = 0; k < n; k++) {
+        let x = k * kw
+        let w = kw
+        if (r === 4 && k === 4) w = kw * 1.0
+        ctx.fillStyle = '#0d0e10'
+        ctx.beginPath()
+        ctx.roundRect(x + 3, r * kh + 3, w - 6, kh - 6, 5)
+        ctx.fill()
+        ctx.strokeStyle = 'rgba(185,140,255,0.35)'
+        ctx.lineWidth = 1.5
+        ctx.stroke()
+        x += w
+      }
+    }
+    const t = new THREE.CanvasTexture(c)
+    t.colorSpace = THREE.SRGBColorSpace
+    return t
+  }, [])
+}
+
+// teste: vaso de planta na mesa (false = sem vaso)
+const SHOW_PLANT = false
+
 const WOOD = '#3b3029'
 const METAL = '#2a2d31'
+
+// bonequinho do Claude (mascote laranja em blocos) virado para o avatar
+const CLAUDE_ORANGE = '#d97757'
+function ClaudeFigure(props: { position: [number, number, number]; rotationY: number }) {
+  const legH = 0.022
+  const body = { w: 0.11, h: 0.07, d: 0.06 }
+  const by = legH + body.h / 2
+  return (
+    <group position={props.position} rotation={[0, props.rotationY, 0]} scale={0.72}>
+      <mesh position={[0, by, 0]} castShadow>
+        <boxGeometry args={[body.w, body.h, body.d]} />
+        <meshStandardMaterial color={CLAUDE_ORANGE} roughness={0.55} />
+      </mesh>
+      {[-1, 1].map((sx) => (
+        <mesh key={`a${sx}`} position={[sx * (body.w / 2 + 0.011), by - 0.004, 0]} castShadow>
+          <boxGeometry args={[0.022, 0.022, 0.03]} />
+          <meshStandardMaterial color={CLAUDE_ORANGE} roughness={0.55} />
+        </mesh>
+      ))}
+      {[-0.04, -0.016, 0.016, 0.04].map((x) => (
+        <mesh key={`l${x}`} position={[x, legH / 2, 0]} castShadow>
+          <boxGeometry args={[0.013, legH, 0.022]} />
+          <meshStandardMaterial color={CLAUDE_ORANGE} roughness={0.55} />
+        </mesh>
+      ))}
+      {[-0.024, 0.024].map((x) => (
+        <mesh key={`e${x}`} position={[x, by + 0.008, body.d / 2 + 0.001]}>
+          <boxGeometry args={[0.01, 0.022, 0.003]} />
+          <meshStandardMaterial color="#141414" roughness={0.4} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
 
 export function Desk() {
   const term = useTerminalTexture()
   const logo = useLogoTexture()
+  const lid = useLidTexture()
+  const keys = useKeyboardTexture()
 
   return (
     <group>
@@ -168,23 +318,47 @@ export function Desk() {
         <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.5} />
       </mesh>
 
-      {/* notebook: tela virada para o personagem, logo para a câmera */}
-      <mesh position={[0, 0.728, 0.43]} castShadow>
-        <boxGeometry args={[0.36, 0.016, 0.24]} />
-        <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.7} />
+      {/* notebook: tela virada para o personagem, tampa com adesivos para a câmera */}
+      <group position={[0, 0.728, 0.43]}>
+        <RoundedBox args={[0.36, 0.014, 0.24]} radius={0.006} smoothness={3} castShadow receiveShadow>
+          <meshStandardMaterial color="#3d4148" roughness={0.3} metalness={0.75} />
+        </RoundedBox>
+        {/* teclado e trackpad */}
+        <mesh position={[0, 0.0072, 0.055]} rotation={[-Math.PI / 2, 0, Math.PI]}>
+          <planeGeometry args={[0.31, 0.105]} />
+          <meshStandardMaterial map={keys} roughness={0.8} emissive={ACCENT} emissiveIntensity={0.04} />
+        </mesh>
+        <mesh position={[0, 0.0072, -0.06]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.11, 0.07]} />
+          <meshStandardMaterial color="#353940" roughness={0.25} metalness={0.6} />
+        </mesh>
+      </group>
+      {/* dobradiça */}
+      <mesh position={[0, 0.737, 0.548]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.006, 0.006, 0.3, 16]} />
+        <meshStandardMaterial color="#1e2024" roughness={0.4} metalness={0.8} />
       </mesh>
       <group position={[0, 0.736, 0.55]} rotation={[0.22, 0, 0]}>
-        <mesh position={[0, 0.115, 0]} castShadow>
-          <boxGeometry args={[0.36, 0.23, 0.012]} />
-          <meshStandardMaterial color={METAL} roughness={0.35} metalness={0.7} />
+        <RoundedBox args={[0.36, 0.23, 0.009]} radius={0.004} smoothness={3} position={[0, 0.115, 0]} castShadow>
+          <meshStandardMaterial color="#3d4148" roughness={0.3} metalness={0.75} />
+        </RoundedBox>
+        {/* tela (lado do personagem): moldura preta + brilho */}
+        <mesh position={[0, 0.115, -0.0047]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.35, 0.22]} />
+          <meshStandardMaterial color="#08090b" roughness={0.2} />
         </mesh>
-        <mesh position={[0, 0.115, -0.007]} rotation={[0, Math.PI, 0]}>
-          <planeGeometry args={[0.33, 0.2]} />
+        <mesh position={[0, 0.118, -0.0049]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.33, 0.195]} />
           <meshBasicMaterial color="#efe4ff" toneMapped={false} />
         </mesh>
-        <mesh position={[0, 0.115, 0.0065]}>
-          <planeGeometry args={[0.09, 0.09]} />
-          <meshBasicMaterial map={logo} toneMapped={false} />
+        {/* tampa: alumínio com adesivos e logo brilhando */}
+        <mesh position={[0, 0.115, 0.0047]}>
+          <planeGeometry args={[0.352, 0.222]} />
+          <meshStandardMaterial map={lid} roughness={0.45} metalness={0.1} />
+        </mesh>
+        <mesh position={[0, 0.118, 0.0052]}>
+          <planeGeometry args={[0.1, 0.1]} />
+          <meshBasicMaterial map={logo} transparent toneMapped={false} depthWrite={false} />
         </mesh>
       </group>
 
@@ -208,6 +382,9 @@ export function Desk() {
         </mesh>
       </group>
 
+      {/* bonequinho do Claude olhando para o Leonardo */}
+      <ClaudeFigure position={[0.32, 0.72, 0.56]} rotationY={Math.atan2(-0.32, -0.5)} />
+
       {/* caneca */}
       <group position={[-0.45, 0.72, 0.42]}>
         <mesh position={[0, 0.05, 0]} castShadow>
@@ -220,8 +397,8 @@ export function Desk() {
         </mesh>
       </group>
 
-      {/* planta */}
-      <group position={[-0.66, 0.72, 0.68]}>
+      {/* planta (teste: escondida) */}
+      <group position={[-0.66, 0.72, 0.68]} visible={SHOW_PLANT}>
         <mesh position={[0, 0.06, 0]} castShadow>
           <cylinderGeometry args={[0.055, 0.045, 0.12, 20]} />
           <meshStandardMaterial color="#b9654a" roughness={0.8} />
