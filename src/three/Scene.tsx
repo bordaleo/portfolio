@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import gsap from 'gsap'
 import { Avatar } from './Avatar'
+import { AvatarGLB } from './AvatarGLB'
 import { Desk } from './Desk'
 
 const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -49,7 +50,10 @@ export default function Scene({ ready, active = true }: { ready: boolean; active
       <directionalLight position={[-2.5, 2, -2.5]} intensity={2.4} color="#ff8ad8" />
       {/* brilho da tela do notebook no rosto */}
       <pointLight position={[0, 0.98, 0.4]} intensity={0.28} distance={1.2} decay={2} color="#e2d2ff" />
-      <Avatar />
+      {/* enquanto o modelo carrega, mostra o boneco de primitivas */}
+      <Suspense fallback={<Avatar />}>
+        <AvatarGLB />
+      </Suspense>
       <Desk />
       <ContactShadows position={[0, 0.001, 0.3]} opacity={0.55} scale={3.5} blur={2.6} far={1.4} resolution={512} />
     </Canvas>

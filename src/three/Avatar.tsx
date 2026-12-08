@@ -1,8 +1,7 @@
 /*
- * Avatar provisório, feito só com primitivas.
- * Mesma ideia do modelo final: um clipe "Blink" tocado pelo AnimationMixer,
- * cabeça seguindo o cursor e mãos digitando. Quando o GLB do Meshy chegar,
- * este componente é trocado por um <AvatarGLB> que toca os clipes do arquivo.
+ * Boneco de primitivas, mostrado enquanto o modelo 3D (AvatarGLB) carrega.
+ * Mesma ideia do modelo final: clipe "Blink" no AnimationMixer,
+ * cabeça seguindo o cursor e mãos digitando.
  */
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeElements } from '@react-three/fiber'
