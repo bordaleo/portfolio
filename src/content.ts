@@ -1,5 +1,6 @@
 // Todo o texto do site. Fatos tirados de perfil.md e do CV (nada inventado).
 export type Lang = 'pt' | 'en'
+const B = import.meta.env.BASE_URL
 
 export const links = {
   email: 'lsouzaborda@gmail.com',
@@ -11,16 +12,16 @@ export const links = {
 /* Projetos: dados que não mudam com o idioma */
 export const projectMedia: Record<string, { images: string[]; url?: string; repo?: string; tech: string[]; featured?: boolean }> = {
   amorlize: {
-    images: ['/work/amorlize-1.webp', '/work/amorlize-2.webp', '/work/amorlize-3.webp', '/work/amorlize-4.webp'],
+    images: [B + 'work/amorlize-1.webp', B + 'work/amorlize-2.webp', B + 'work/amorlize-3.webp', B + 'work/amorlize-4.webp'],
     url: links.amorlize,
     tech: ['Python', 'Django', 'JavaScript', 'PostgreSQL', 'Mercado Pago', 'Cloudinary', 'Sentry', 'GitHub Actions'],
     featured: true,
   },
-  reembolsos: { images: ['/work/reembolsos-1.webp', '/work/reembolsos-2.webp'], repo: 'https://github.com/bordaleo/plataforma-reembolsos', tech: ['Python', 'Django', 'PostgreSQL', 'AWS S3', 'DocuSign', 'Gunicorn'] },
-  avaliacoes: { images: ['/work/avaliacoes-1.webp'], tech: ['Python', 'JavaScript', 'PostgreSQL'] },
-  ape: { images: ['/work/ape.svg'], repo: 'https://github.com/bordaleo/plataforma-rh', tech: ['Django', 'HTMX', 'Alpine.js', 'Celery', 'Redis', 'Docker'] },
-  ledger: { images: ['/work/ledger.svg'], repo: 'https://github.com/bordaleo/jungle-gaming-backend', tech: ['Go', 'PostgreSQL', 'AWS SQS', 'Keycloak', 'Docker'] },
-  agente: { images: ['/work/agente.svg'], repo: 'https://github.com/bordaleo/emporio-da-musica-agent', tech: ['Python', 'Gemini', 'pandas', 'pytest'] },
+  reembolsos: { images: [B + 'work/reembolsos-1.webp', B + 'work/reembolsos-2.webp'], repo: 'https://github.com/bordaleo/plataforma-reembolsos', tech: ['Python', 'Django', 'PostgreSQL', 'AWS S3', 'DocuSign', 'Gunicorn'] },
+  avaliacoes: { images: [B + 'work/avaliacoes-1.webp'], tech: ['Python', 'JavaScript', 'PostgreSQL'] },
+  ape: { images: [B + 'work/ape.svg'], repo: 'https://github.com/bordaleo/plataforma-rh', tech: ['Django', 'HTMX', 'Alpine.js', 'Celery', 'Redis', 'Docker'] },
+  ledger: { images: [B + 'work/ledger.svg'], repo: 'https://github.com/bordaleo/jungle-gaming-backend', tech: ['Go', 'PostgreSQL', 'AWS SQS', 'Keycloak', 'Docker'] },
+  agente: { images: [B + 'work/agente.svg'], repo: 'https://github.com/bordaleo/emporio-da-musica-agent', tech: ['Python', 'Gemini', 'pandas', 'pytest'] },
 }
 
 export const techStack = [

@@ -3,3 +3,6 @@ dist
 avatar-src/
 public/_conv/
 _convert.html
+_view.html
+_send.html
+_build.html

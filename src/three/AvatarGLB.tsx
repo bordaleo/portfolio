@@ -9,7 +9,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 
-const URL = '/models/avatar.glb'
+const URL = import.meta.env.BASE_URL + 'models/avatar.glb'
 
 // posição dos olhos no espaço do modelo (pose de bind), medida na malha
 const EYES = { y: 0.835, z: 0.077, x: [-0.052, 0.029] as const }
