@@ -409,7 +409,14 @@ export function Contact() {
           <p className="label mono">{t.contact.edu}</p>
           <p className="big-link">{t.contact.eduText}</p>
           <p className="label mono">{t.contact.cv}</p>
-          <a className="cv-button" href={t.contact.cvFile} download>
+          <a
+            className="cv-button"
+            href={t.contact.cvFile}
+            download
+            onClick={() =>
+              window.goatcounter?.count?.({ path: t.contact.cvEvent, title: t.contact.cvButton, event: true })
+            }
+          >
             {t.contact.cvButton} <span aria-hidden="true">↓</span>
           </a>
         </div>
