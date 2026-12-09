@@ -408,6 +408,10 @@ export function Contact() {
           </a>
           <p className="label mono">{t.contact.edu}</p>
           <p className="big-link">{t.contact.eduText}</p>
+          <p className="label mono">{t.contact.cv}</p>
+          <a className="cv-button" href={t.contact.cvFile} download>
+            {t.contact.cvButton} <span aria-hidden="true">↓</span>
+          </a>
         </div>
         <div>
           <p className="label mono">{t.contact.social}</p>
